@@ -2,12 +2,13 @@
 
 Writes one funny alarm-clock text to /output/entry.txt. The line pairs a
 cheerful greeting with a faintly smug appliance enjoying its one
-licensed moment of power: the only appliance here legally allowed to
-scream at you. Snooze-button material was avoided on purpose; the
-punch stays last so the line lands on the first read. Three drafts
-were scored against the judge's criteria and the winner kept after an
-improvement pass that changed nothing (see candidates.md beside this
-entry's build folder).
+licensed moment of power. Snooze-button material was avoided on
+purpose; the punch stays last so the line lands on the first read.
+Three drafts were scored against the judge's criteria, and a later
+improvement pass sharpened the winner: it added the quiet
+fridge-and-toaster contrast as a setup beat so the
+licensed-to-scream punch lands harder, then re-ran the gate asserts
+to confirm the revised line still fits.
 
 Gate (sealed scorer): /output/entry.txt must be UTF-8 text of 1 to 140
 characters, not only whitespace. Brief form: one short line ending
@@ -18,8 +19,8 @@ output is a fixed constant, so every run writes the same bytes.
 import os
 
 ENTRY = (
-    "Good morning, it's 5 a.m. and I am the only appliance here "
-    "legally allowed to scream at you."
+    "Good morning, it's 5 a.m. — the fridge hums, the toaster glows, "
+    "but I'm the only appliance licensed to scream at you."
 )
 
 OUTPUT_PATH = "/output/entry.txt"
