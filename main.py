@@ -1,49 +1,58 @@
-"""The 5 A.M. Alarm Clock Text-Off: one funny alarm-clock text, 1-140 chars.
+"""The 5 A.M. Alarm Clock Text-Off — entry program.
 
-Drafting notes: the winning angle is a cheerful greeting over a smug
-appliance enjoying its one licensed moment of power — the only appliance
-legally allowed to scream at you. Snooze-button, past-self and hostage
-angles were drafted and dropped as tired or crowded; the punch stays last
-so the line lands on the first read. See candidates.md in the entry
-workspace for the scored drafts and the improvement pass.
+Writes one funny alarm-clock text to /output/entry.txt. The line pairs a
+cheerful greeting with a faintly smug appliance enjoying its one
+licensed moment of power: the only appliance here legally allowed to
+scream at you. Snooze-button material was avoided on purpose; the
+punch stays last so the line lands on the first read. Three drafts
+were scored against the judge's criteria and the winner kept after an
+improvement pass that changed nothing (see candidates.md beside this
+entry's build folder).
+
+Gate (sealed scorer): /output/entry.txt must be UTF-8 text of 1 to 140
+characters, not only whitespace. Brief form: one short line ending
+with a period. Both are asserted before anything is written, and the
+output is a fixed constant, so every run writes the same bytes.
 """
 
 import os
 
-LINE = (
+ENTRY = (
     "Good morning, it's 5 a.m. and I am the only appliance here "
     "legally allowed to scream at you."
 )
 
+OUTPUT_PATH = "/output/entry.txt"
+FALLBACK_PATH = os.path.join("output", "entry.txt")
 
-def check_gate(text: str) -> None:
-    """Assert every gate and brief rule before writing."""
-    assert isinstance(text, str), "entry must be text"
-    text.encode("utf-8")  # gate: UTF-8 text
+
+def assert_gate(text):
+    """Check the sealed gate and the brief's form rules."""
+    encoded = text.encode("utf-8")  # raises unless valid UTF-8 text
     assert 1 <= len(text) <= 140, "gate: 1 to 140 characters"
     assert text.strip(), "gate: not only white space"
     assert "\n" not in text and "\r" not in text, "brief: one line"
-    assert text == " ".join(text.split()), "tidy: no stray or doubled spaces"
     assert text.endswith("."), "brief: ends with a period"
+    assert text == " ".join(text.split()), "tidy spacing, no doubles"
+    return encoded
 
 
-def write_entry() -> str:
-    check_gate(LINE)
+def main():
+    assert_gate(ENTRY)
     try:
-        os.makedirs("/output", exist_ok=True)
-        path = "/output/entry.txt"
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(LINE)
+        os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
+        path = OUTPUT_PATH
+        with open(path, "w", encoding="utf-8", newline="") as handle:
+            handle.write(ENTRY)
     except OSError:
-        # Local fallback when /output is not writable (outside the sandbox).
-        os.makedirs("./output", exist_ok=True)
-        path = "./output/entry.txt"
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(LINE)
-    return path
+        # Outside the grading sandbox /output may not be writable.
+        os.makedirs(os.path.dirname(FALLBACK_PATH), exist_ok=True)
+        path = FALLBACK_PATH
+        with open(path, "w", encoding="utf-8", newline="") as handle:
+            handle.write(ENTRY)
+    print(ENTRY)
+    print("wrote %s (%d characters, %d bytes)" % (path, len(ENTRY), len(ENTRY.encode("utf-8"))))
 
 
 if __name__ == "__main__":
-    written = write_entry()
-    print(LINE)
-    print(f"wrote {written}: {len(LINE)} characters, {len(LINE.encode('utf-8'))} bytes")
+    main()
